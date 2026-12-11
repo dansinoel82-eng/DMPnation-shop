@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InstallApp from "@/components/InstallApp";
 import ProductCard from "@/components/ProductCard";
 import { listProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
@@ -16,6 +17,7 @@ export default async function Home() {
         <Link className="btn" href="/boutique">Voir la boutique</Link>{" "}
         <Link className="btn alt" href="/visions">Visions en ligne</Link>
       </section>
+      <InstallApp />
       <h2 className="sec">Produits phares</h2>
       {featured.length ? (
         <div className="pgrid">{featured.map(p => <ProductCard key={p.id} p={p} />)}</div>

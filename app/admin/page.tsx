@@ -10,16 +10,18 @@ export const dynamic = "force-dynamic";
 export default async function Dashboard({ searchParams }: { searchParams: { refus?: string } }) {
   const c = await staffCtx();
   const [k] = await sql`SELECT
-    (SELECT COALESCE(SUM(amount_snapshot),0) FROM payments WHERE status='paye' AND created_at::date = CURRENT_DATE)::int AS ventes,
+    (SELECT COALESCE(SUM(amount_snapshot),0) FROM payments WHERE status='paye' AND (paid_at AT TIME ZONE 'Africa/Porto-Novo')::date = (now() AT TIME ZONE 'Africa/Porto-Novo')::date)::int AS ventes,
     (SELECT COUNT(*) FROM orders WHERE status NOT IN ('livree','annulee'))::int AS en_cours,
     (SELECT COUNT(*) FROM vision_requests WHERE status = 'payee')::int AS visions,
-    (SELECT COUNT(*) FROM appointments WHERE starts_at::date = CURRENT_DATE)::int AS rdv,
+    (SELECT COUNT(*) FROM appointments WHERE (starts_at AT TIME ZONE 'Africa/Porto-Novo')::date = (now() AT TIME ZONE 'Africa/Porto-Novo')::date)::int AS rdv,
     (SELECT COUNT(*) FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.read_at IS NULL AND u.role = 'client')::int AS non_lus,
     (SELECT COUNT(*) FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.is_active AND v.stock <= v.low_stock_alert)::int AS alertes`;
-  const kpis = [
-    ["Ventes encaissées aujourd’hui", F(k.ventes)], ["Commandes en cours", k.en_cours], ["Visions payées à traiter", k.visions],
-    ["Rendez-vous du jour", k.rdv], ["Messages non lus", k.non_lus], ["Alertes de stock", k.alertes],
-  ];
+  // Chaque indicateur n'apparaît que pour les personnes qui y ont droit (ex. les ventes : permission « paiements »).
+  const kpis = ([
+    ["Ventes encaissées aujourd’hui", F(k.ventes), "payments.validate"], ["Commandes en cours", k.en_cours, "orders.manage"],
+    ["Visions payées à traiter", k.visions, "appointments.manage"], ["Rendez-vous du jour", k.rdv, "appointments.manage"],
+    ["Messages non lus", k.non_lus, "messages.reply"], ["Alertes de stock", k.alertes, "products.manage"],
+  ] as [string, string | number, string][]).filter(([, , perm]) => can(c, perm));
   const recent = can(c, "orders.manage") ? await sql`SELECT id, number, ship_name, total, status, created_at FROM orders ORDER BY created_at DESC LIMIT 6` : [];
   const low = can(c, "products.manage") ? await sql`SELECT p.id, p.name, v.label, v.stock FROM product_variants v JOIN products p ON p.id = v.product_id
       WHERE p.is_active AND v.stock <= v.low_stock_alert ORDER BY v.stock LIMIT 6` : [];
@@ -37,7 +39,8 @@ export default async function Dashboard({ searchParams }: { searchParams: { refu
     <>
       <h1>Tableau de bord</h1>
       <Notice sp={searchParams} />
-      <div className="kpis">{kpis.map(([l, v]) => <div className="kpi" key={String(l)}><strong>{v}</strong>{l}</div>)}</div>
+      {kpis.length ? <div className="kpis">{kpis.map(([l, v]) => <div className="kpi" key={l}><strong>{v}</strong>{l}</div>)}</div>
+        : <p className="empty">Aucun indicateur n’est activé pour ton compte. Demande une permission au propriétaire.</p>}
       {todo.some(t => !t.ok) && (
         <div className="panel" style={{ marginTop: 18 }}><b>Pour ouvrir la boutique</b>
           {todo.map(t => <div className="row" key={t.text}><span>{t.ok ? "✓" : "○"} {t.text}</span>{!t.ok && <Link href={t.href}>Faire</Link>}</div>)}</div>

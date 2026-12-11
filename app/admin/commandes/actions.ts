@@ -26,7 +26,7 @@ export async function setPaymentStatus(fd: FormData) {
   const c = await guard("payments.validate");
   const id = String(fd.get("id")), status = String(fd.get("status"));
   if (!PAY.includes(status)) redirect(`/admin/commandes/${id}?erreur=Statut invalide`);
-  await sql`UPDATE payments SET status = ${status} WHERE order_id = ${id}`;
+  await sql`UPDATE payments SET status = ${status}, paid_at = CASE WHEN ${status} = 'paye' THEN COALESCE(paid_at, now()) ELSE paid_at END WHERE order_id = ${id}`;
   await audit(c.id, `payment_status:${status}`, "orders", id);
   redirect(`/admin/commandes/${id}?ok=1`);
 }

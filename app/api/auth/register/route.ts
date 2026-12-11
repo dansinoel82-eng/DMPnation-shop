@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sql } from "@/lib/db";
 import { audit, fail } from "@/lib/auth";
+import { rateLimit } from "@/lib/ratelimit";
 import { COOKIE, signSession } from "@/lib/session";
 
 const Body = z.object({
@@ -11,6 +12,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!(await rateLimit("register", 10, 3600))) return fail("Trop de créations de compte. Réessaie plus tard.", 429);
   const p = Body.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return fail("Vérifie les champs et accepte la politique de confidentialité.", 422);
   const b = p.data;

@@ -6,7 +6,8 @@ import { F } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function Produit({ params }: { params: { id: string } }) {
+export default async function Produit({ params: paramsP }: { params: Promise<{ id: string }> }) {
+  const params = await paramsP;
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
   const [p] = await sql`SELECT p.*, c.name AS category FROM products p LEFT JOIN categories c ON c.id = p.category_id
                         WHERE p.id = ${params.id} AND p.is_active`;

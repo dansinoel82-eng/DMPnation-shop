@@ -4,6 +4,6 @@ import { redirect } from "next/navigation";
 import { COOKIE } from "@/lib/session";
 
 export async function logoutClient() {
-  cookies().delete(COOKIE);
+  (await cookies()).delete(COOKIE);
   redirect("/");
 }

@@ -6,7 +6,9 @@ import { saveProduct } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProduitForm({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; erreur?: string } }) {
+export default async function ProduitForm({ params: paramsP, searchParams: searchParamsP }: { params: Promise<{ id: string }>, searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+  const params = await paramsP;
+  const searchParams = await searchParamsP;
   const c = await guard("products.manage");
   const isNew = params.id === "nouveau";
   const [p] = isNew ? [null] : await sql`SELECT p.*, c.name AS category FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ${params.id}`;

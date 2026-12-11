@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const zone = st.delivery_zones.find(z => z.name === b.zone);
   if (!zone) return fail("Choisis une zone de livraison.", 422);
   if (b.payment === "livraison" && !st.pay_on_delivery) return fail("Le paiement à la livraison n’est pas proposé.", 422);
-  if (b.payment === "kkiapay" && !kkiapayConfigured()) return fail("Le paiement en ligne n’est pas activé.", 422);
+  if (b.payment === "kkiapay" && !(await kkiapayConfigured())) return fail("Le paiement en ligne n’est pas activé.", 422);
   const s = await getSession();
   try {
     const [r] = await sql`SELECT create_order(${s?.id ?? null}, ${b.name}, ${b.phone}, ${b.address}, ${b.notes ?? ""},

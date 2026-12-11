@@ -7,7 +7,9 @@ import { setOrderStatus, setPaymentStatus } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Commande({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; erreur?: string } }) {
+export default async function Commande({ params: paramsP, searchParams: searchParamsP }: { params: Promise<{ id: string }>, searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+  const params = await paramsP;
+  const searchParams = await searchParamsP;
   const c = await guard("orders.manage");
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) return <p className="empty">Commande introuvable.</p>;
   const [o] = await sql`SELECT * FROM orders WHERE id = ${params.id}`;

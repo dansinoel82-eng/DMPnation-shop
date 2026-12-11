@@ -11,7 +11,9 @@ export const metadata = { title: "Facture – DMPnation Shop", robots: { index: 
 
 const day = (d: string | Date) => new Date(d).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Africa/Porto-Novo" });
 
-export default async function Facture({ params, searchParams }: { params: { number: string }; searchParams: { k?: string } }) {
+export default async function Facture({ params: paramsP, searchParams: searchParamsP }: { params: Promise<{ number: string }>, searchParams: Promise<{ k?: string }> }) {
+  const params = await paramsP;
+  const searchParams = await searchParamsP;
   const num = params.number.replace(/[^A-Z0-9-]/gi, "").slice(0, 20);
   const [o] = await sql`SELECT o.id, o.number, o.total, o.subtotal, o.delivery_fee, o.created_at, o.ship_name, o.ship_phone, o.ship_address,
       o.public_token, p.status AS pay_status, p.provider, p.paid_at

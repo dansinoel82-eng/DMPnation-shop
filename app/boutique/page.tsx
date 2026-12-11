@@ -5,7 +5,8 @@ import { listCategories, listProducts } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Boutique – DMPnation Shop" };
 
-export default async function Boutique({ searchParams }: { searchParams: { q?: string; cat?: string } }) {
+export default async function Boutique({ searchParams: searchParamsP }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
+  const searchParams = await searchParamsP;
   const [cats, products] = await Promise.all([listCategories(), listProducts({ q: searchParams.q, cat: searchParams.cat })]);
   return (
     <main className="wrap">

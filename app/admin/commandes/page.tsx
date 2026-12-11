@@ -5,7 +5,8 @@ import { dt, F, ORDER_STATUS, PAY_STATUS } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function Commandes({ searchParams }: { searchParams: { statut?: string } }) {
+export default async function Commandes({ searchParams: searchParamsP }: { searchParams: Promise<{ statut?: string }> }) {
+  const searchParams = await searchParamsP;
   await guard("orders.manage");
   const st = searchParams.statut && ORDER_STATUS[searchParams.statut] ? searchParams.statut : null;
   const rows = await sql`SELECT o.id, o.number, o.ship_name, o.total, o.status, o.created_at,

@@ -6,7 +6,8 @@ import { F } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function Produits({ searchParams }: { searchParams: { ok?: string; erreur?: string } }) {
+export default async function Produits({ searchParams: searchParamsP }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+  const searchParams = await searchParamsP;
   await guard("products.manage");
   const rows = await sql`SELECT p.id, p.name, p.price, p.is_active, c.name AS category,
       COALESCE((SELECT SUM(stock) FROM product_variants v WHERE v.product_id = p.id), 0)::int AS stock

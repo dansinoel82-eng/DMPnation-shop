@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { kkiapayConfigured, safeEqual, verifyTransaction } from "@/lib/kkiapay";
+import { getKkiapayConfig, safeEqual, verifyTransaction } from "@/lib/kkiapay";
 import { confirmKkiapay } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
 /** Notification serveur de KkiaPay : on revérifie toujours la transaction avant de rien modifier. */
 export async function POST(req: Request) {
-  if (!kkiapayConfigured()) return NextResponse.json({ ok: false }, { status: 503 });
+  const cfg = await getKkiapayConfig();
+  if (!cfg) return NextResponse.json({ ok: false }, { status: 503 });
   const sent = req.headers.get("x-kkiapay-secret") ?? "";
-  if (!safeEqual(sent, process.env.KKIAPAY_SECRET ?? "")) return NextResponse.json({ ok: false }, { status: 401 });
+  if (!safeEqual(sent, cfg.secret)) return NextResponse.json({ ok: false }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.transactionId ?? "");
   if (!id) return NextResponse.json({ ok: true });

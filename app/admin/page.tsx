@@ -7,7 +7,8 @@ import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
-export default async function Dashboard({ searchParams }: { searchParams: { refus?: string } }) {
+export default async function Dashboard({ searchParams: searchParamsP }: { searchParams: Promise<{ refus?: string }> }) {
+  const searchParams = await searchParamsP;
   const c = await staffCtx();
   const [k] = await sql`SELECT
     (SELECT COALESCE(SUM(amount_snapshot),0) FROM payments WHERE status='paye' AND (paid_at AT TIME ZONE 'Africa/Porto-Novo')::date = (now() AT TIME ZONE 'Africa/Porto-Novo')::date)::int AS ventes,

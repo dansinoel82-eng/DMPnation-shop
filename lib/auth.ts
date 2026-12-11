@@ -5,10 +5,10 @@ import { sql } from "./db";
 import { COOKIE, readSession, type Role, type Session } from "./session";
 
 export const fail = (message: string, status: number) => NextResponse.json({ detail: message }, { status });
-export const getSession = () => readSession(cookies().get(COOKIE)?.value);
+export const getSession = async () => readSession((await cookies()).get(COOKIE)?.value);
 
 export async function audit(userId: string | null, action: string, entity?: string, entityId?: string) {
-  const ip = headers().get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   await sql`INSERT INTO journal_activite(user_id, action, entity, entity_id, ip)
             VALUES (${userId}, ${action}, ${entity ?? null}, ${entityId ?? null}, ${ip})`;
 }

@@ -6,7 +6,8 @@ import { createStaff, saveStaff } from "./actions";
 export const dynamic = "force-dynamic";
 const SENSITIVE = new Set(["prices.manage", "payments.validate", "notes.private"]);
 
-export default async function Personnel({ searchParams }: { searchParams: { ok?: string; erreur?: string } }) {
+export default async function Personnel({ searchParams: searchParamsP }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+  const searchParams = await searchParamsP;
   await guard("owner");
   const [staff, perms, granted] = await Promise.all([
     sql`SELECT id, full_name, phone, is_active FROM users WHERE role = 'secretaire' ORDER BY created_at`,

@@ -1,27 +1,37 @@
-# DMPnation Shop : étape 2 (boutique + espace admin), Vercel + PostgreSQL (Neon)
+# DMPnation Shop : boutique, KkiaPay, factures et administration (Vercel + PostgreSQL / Neon)
 
-Aucune donnée fictive : la base démarre vide. Tout ce qui s'affiche vient de la base.
+Aucune donnée fictive : la base démarre vide.
 
-## Mise en ligne
-1. Pousse ce dossier sur GitHub, importe-le dans Vercel.
-2. Base : `vercel install neon` (DATABASE_URL ajouté tout seul).
-3. Photos produits : Vercel → Storage → Blob (BLOB_READ_WRITE_TOKEN ajouté tout seul).
-4. Ajoute `AUTH_SECRET` (`openssl rand -base64 32`).
-5. En local : `vercel env pull .env.local`, puis
-   `node --env-file=.env.local scripts/migrate.mjs`   (crée tables + fonction de commande)
-   `node --env-file=.env.local scripts/create-owner.mjs "Ton Nom" 229XXXXXXXX "motdepasse8+"`
-6. Déploie, connecte-toi sur /login, puis suis la liste « Pour ouvrir la boutique » du tableau de bord.
+## 1. Créer la base (une seule fois, sans rien installer)
+1. Neon → ton projet → **SQL Editor**.
+2. Colle tout `db/tout-en-un.sql` puis **Run**. (Si tu as déjà lancé une ancienne version : supprime les tables ou crée un nouveau projet Neon.)
+3. Crée ton compte Propriétaire (remplace les 3 valeurs) :
+   `INSERT INTO users(role,full_name,phone,password_hash) VALUES ('proprietaire','Ton Nom','229XXXXXXXX', crypt('TonMotDePasse8+', gen_salt('bf',12)));`
 
-## Boutique (client)
-Accueil, boutique (recherche, catégories), fiche produit (variantes, stock réel), panier conservé, commande sans compte
-(prix, stock et frais recalculés côté base), confirmation, suivi par numéro + téléphone, lien WhatsApp si renseigné.
+## 2. Variables d'environnement (Vercel → Settings → Environment Variables)
+Voir `.env.example`. Obligatoires : `DATABASE_URL` (ajouté par l'intégration Neon) et `AUTH_SECRET` (`openssl rand -base64 32`).
+Photos : crée un store **Blob** dans Vercel (ajoute `BLOB_READ_WRITE_TOKEN`).
 
-## Administration
-Tableau de bord (chiffres réels), Produits (création, variantes, stock, photo, masquer), Commandes (statuts, annulation = remise en stock),
-Clients, Personnel (permissions une à une, tout désactivé par défaut), Paramètres (zones de livraison, WhatsApp, paiement à la livraison).
-Visions, Fiches, Messagerie, Avis : modules annoncés, construits aux étapes 4 à 7.
+## 3. Paiement KkiaPay (Mobile Money + carte)
+1. Compte sur kkiapay.me → **Développeurs** : copie la clé publique, la clé privée et la clé secrète.
+2. Ajoute `KKIAPAY_PUBLIC_KEY`, `KKIAPAY_PRIVATE_KEY`, `KKIAPAY_SECRET`. Laisse `KKIAPAY_SANDBOX=true` pour tester avec de faux paiements ; passe à `false` pour encaisser pour de vrai.
+3. Dans le tableau de bord KkiaPay, ajoute l'URL de notification (webhook) : `https://TON-SITE.vercel.app/api/payments/kkiapay/webhook`, avec ta clé secrète comme « secret hash ».
+4. Ajoute `CRON_SECRET` (une valeur secrète au choix) : une tâche quotidienne annule les commandes « payer en ligne » restées impayées 24 h et remet le stock.
+Le site vérifie TOUJOURS chaque paiement auprès de KkiaPay (montant, commande, transaction jamais réutilisée) ; il ne fait jamais confiance au navigateur. Aucun PIN ni OTP ne passe par le site.
+
+## 4. Factures
+Chaque commande a une facture imprimable (bouton « Imprimer / Enregistrer en PDF ») : proforma tant que le paiement n'est pas reçu, facture ensuite.
+Renseigne Administration → Paramètres → Informations de facturation (raison sociale, adresse, IFU, mention de bas de page).
+Fais vérifier les mentions obligatoires avec ton comptable (facturation normalisée de la DGI au Bénin).
+
+## Ce que contient l'application
+- Boutique : accueil, catalogue, produit à variantes, panier, commande sans compte, confirmation, suivi (numéro + téléphone), compte client, bouton « Installer l'application ».
+- Administration : tableau de bord (chiffres réels, selon les droits), produits, commandes (statuts séparés, annulation = remise en stock), clients, personnel (droits un par un), paramètres.
+- Sécurité : prix et stock recalculés côté base, jetons de commande (facture/paiement), blocage après 5 échecs de connexion, limites de débit, en-têtes de sécurité, cache désactivé pour l'API et l'admin.
 
 ## Pas encore fait
-Paiement Mobile Money en ligne (étape 3 : KkiaPay ou FedaPay, webhook signé). Aujourd'hui : paiement à la livraison ou règlement à convenir.
-Packs, notes privées, salle vidéo, messagerie, avis, campagnes, sauvegardes : étapes suivantes.
-Avant lancement public : rôle Neon dédié aux notes privées, limitation des tentatives de connexion, pages légales relues.
+Visions payantes et agenda, salle vidéo, fiches et notes privées, messagerie, avis, packs, campagnes (étapes suivantes).
+Avant le lancement public : rôle Neon dédié aux notes privées, pages légales relues.
+
+## Local
+`cp .env.example .env.local`, remplir, `npm install`, `npm run dev`.

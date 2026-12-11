@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { F, ORDER_STATUS, PAY_STATUS } from "@/lib/format";
 
-type R = { number: string; status: string; total: number; pay_status: string };
+type R = { number: string; status: string; total: number; pay_status: string; token: string };
 
 export default function Suivi() {
   const [r, setR] = useState<R | null>(null);
@@ -29,6 +30,10 @@ export default function Suivi() {
           <div className="row"><span>Commande</span><span className="badge">{ORDER_STATUS[r.status]}</span></div>
           <div className="row"><span>Paiement</span><span className="badge">{PAY_STATUS[r.pay_status] ?? "—"}</span></div>
           <div className="row"><span>Total</span><b>{F(r.total)}</b></div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+            <Link className="btn sm" href={`/commande/ok?n=${r.number}&k=${r.token}`}>{r.pay_status === "paye" ? "Détails" : "Détails et paiement"}</Link>
+            <Link className="btn sm alt" href={`/facture/${r.number}?k=${r.token}`}>Facture</Link>
+          </div>
         </div>
       )}
     </main>

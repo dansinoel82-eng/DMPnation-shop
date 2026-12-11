@@ -7,8 +7,10 @@ import "./globals.css";
 const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
-export const metadata: Metadata = { title: "DMPnation Shop", manifest: "/manifest.json" };
-export const viewport: Viewport = { themeColor: "#17224D", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const metadata: Metadata = { title: "DMPnation Shop", manifest: "/manifest.json",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "DMPnation", statusBarStyle: "default" } };
+export const viewport: Viewport = { themeColor: "#1E6FD9", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

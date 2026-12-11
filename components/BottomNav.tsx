@@ -6,7 +6,7 @@ import { cartCount, readCart } from "@/lib/cart";
 
 const items = [
   { href: "/", label: "Accueil" }, { href: "/boutique", label: "Boutique" },
-  { href: "/panier", label: "Panier" }, { href: "/visions", label: "Visions" }, { href: "/login", label: "Compte" },
+  { href: "/panier", label: "Panier" }, { href: "/visions", label: "Visions" }, { href: "/compte", label: "Compte" },
 ];
 
 export default function BottomNav() {
@@ -17,7 +17,7 @@ export default function BottomNav() {
     u(); window.addEventListener("cart", u); window.addEventListener("storage", u);
     return () => { window.removeEventListener("cart", u); window.removeEventListener("storage", u); };
   }, []);
-  if (path.startsWith("/admin")) return null;
+  if (path.startsWith("/admin") || path.startsWith("/facture")) return null;
   return (
     <nav className="nav" aria-label="Navigation principale">
       {items.map(i => (

@@ -32,7 +32,7 @@ CREATE TABLE products (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), category_id int REFERENCES categories,
   name text NOT NULL, description text, price int NOT NULL CHECK (price >= 0),
   image_url text, is_new boolean DEFAULT false, is_featured boolean DEFAULT false,
-  is_active boolean DEFAULT true);
+  is_active boolean DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE product_variants (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), product_id uuid REFERENCES products ON DELETE CASCADE,
   label text NOT NULL, price int, stock int NOT NULL DEFAULT 0, low_stock_alert int DEFAULT 3);
@@ -53,6 +53,7 @@ CREATE TABLE orders (
   subtotal int NOT NULL, discount int NOT NULL DEFAULT 0, delivery_fee int NOT NULL DEFAULT 0,
   total int NOT NULL, pay_on_delivery boolean DEFAULT false,
   ship_name text, ship_phone text, ship_address text, ship_notes text,
+  public_token text NOT NULL DEFAULT encode(gen_random_bytes(12),'hex'),
   created_at timestamptz DEFAULT now());
 CREATE TABLE order_items (
   id serial PRIMARY KEY, order_id uuid REFERENCES orders ON DELETE CASCADE,
@@ -62,7 +63,7 @@ CREATE TABLE payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid REFERENCES orders,
   vision_request_id uuid, status payment_status NOT NULL DEFAULT 'en_attente',
   amount_snapshot int NOT NULL, provider text, provider_ref text UNIQUE,
-  created_at timestamptz DEFAULT now());
+  paid_at timestamptz, created_at timestamptz DEFAULT now());
 CREATE TABLE refunds (
   id serial PRIMARY KEY, payment_id uuid REFERENCES payments, amount int NOT NULL,
   reason text, created_at timestamptz DEFAULT now());
@@ -144,5 +145,8 @@ INSERT INTO permissions VALUES
  ('prices.manage','Modifier les tarifs'),('payments.validate','Valider manuellement un paiement'),
  ('notes.private','Lire les notes privées du propriétaire');
 INSERT INTO settings VALUES ('store_name','"DMPnation Shop"'),('whatsapp','""'),
- ('pay_on_delivery','false'),('delivery_zones','[]');
+ ('pay_on_delivery','false'),('delivery_zones','[]'),
+ ('legal_name','""'),('address','""'),('phone','""'),('ifu','""'),('invoice_note','""');
+CREATE INDEX orders_created_idx ON orders(created_at DESC);
+CREATE INDEX audit_login_idx ON journal_activite(action, entity_id, created_at);
 CREATE SEQUENCE order_seq START 1;

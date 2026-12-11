@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import InstallApp from "@/components/InstallApp";
 
 export default function Login() {
   const router = useRouter();
@@ -42,6 +43,7 @@ export default function Login() {
         onClick={() => setMode(mode === "login" ? "register" : "login")}>
         {mode === "login" ? "Créer un compte" : "J’ai déjà un compte"}
       </button>
+      <InstallApp />
     </main>
   );
 }

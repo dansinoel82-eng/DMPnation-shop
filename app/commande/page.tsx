@@ -6,7 +6,7 @@ import { readCart, writeCart } from "@/lib/cart";
 import { F } from "@/lib/format";
 
 type Line = { id: string; price: number; name: string; label: string };
-type Pub = { whatsapp: string; pay_on_delivery: boolean; delivery_zones: { name: string; fee: number }[] };
+type Pub = { whatsapp: string; pay_on_delivery: boolean; online_payment: boolean; delivery_zones: { name: string; fee: number }[] };
 
 export default function Commande() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export default function Commande() {
     const body = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) { setError(body.detail ?? "Une erreur est survenue. Réessaie."); return; }
-    writeCart({}); router.push(`/commande/ok?n=${encodeURIComponent(body.number)}`);
+    writeCart({}); router.push(`/commande/ok?n=${encodeURIComponent(body.number)}&k=${encodeURIComponent(body.token)}`);
   }
 
   return (
@@ -61,8 +61,9 @@ export default function Commande() {
           <label>Adresse ou point de repère<input name="address" required minLength={3} autoComplete="street-address" /></label>
           <label>Instructions (facultatif)<input name="notes" maxLength={300} /></label>
           <fieldset className="radios"><legend>Paiement</legend>
-            {pub.pay_on_delivery && <label className="radio"><input type="radio" name="payment" value="livraison" defaultChecked /> Payer à la livraison</label>}
-            <label className="radio"><input type="radio" name="payment" value="a_convenir" defaultChecked={!pub.pay_on_delivery} /> Être contacté pour régler (Mobile Money)</label>
+            {pub.online_payment && <label className="radio"><input type="radio" name="payment" value="kkiapay" defaultChecked /> Payer maintenant (Mobile Money ou carte)</label>}
+            {pub.pay_on_delivery && <label className="radio"><input type="radio" name="payment" value="livraison" defaultChecked={!pub.online_payment} /> Payer à la livraison</label>}
+            <label className="radio"><input type="radio" name="payment" value="a_convenir" defaultChecked={!pub.online_payment && !pub.pay_on_delivery} /> Être contacté pour régler</label>
           </fieldset>
           <div className="panel">
             {shown.map(l => <div className="row" key={l.id}><span>{cart[l.id]} × {l.name}{l.label !== "Standard" ? ` – ${l.label}` : ""}</span><span>{F(l.price * cart[l.id])}</span></div>)}

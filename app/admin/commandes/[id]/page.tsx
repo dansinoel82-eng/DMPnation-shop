@@ -18,7 +18,7 @@ export default async function Commande({ params, searchParams }: { params: { id:
   return (
     <>
       <Link href="/admin/commandes" className="back">← Commandes</Link>
-      <h1>Commande {o.number}</h1>
+      <div className="head"><h1>Commande {o.number}</h1><Link className="btn sm alt" href={`/facture/${o.number}`} target="_blank">Voir la facture</Link></div>
       <Notice sp={searchParams} />
       <div className="two">
         <div className="panel"><b>Client</b>
